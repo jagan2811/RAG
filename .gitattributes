@@ -1,0 +1,4 @@
+# Keep LF line endings in the repo and working tree: the Dockerfile and
+# scripts run inside Linux containers, where CRLF can break them.
+* text=auto eol=lf
+*.pdf binary

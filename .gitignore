@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+data/chroma/
+data/logs/
+data/raw/*
+!data/raw/.gitkeep
+eval/results/
+eval/answers/**/traces/
+eval/answers/report.html
+eval/answers/trajectory/

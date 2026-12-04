@@ -1,0 +1,22 @@
+# Install (CPU-only PyTorch first, from its own index; then the rest with exact pinned versions):
+#   pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt -c constraints.txt
+
+# LLM
+anthropic>=0.70
+
+# Vector store + embeddings + reranking
+chromadb>=1.0
+sentence-transformers>=3.0
+
+# Document parsing
+pypdf>=5.0
+
+# UI + config
+streamlit>=1.40
+python-dotenv>=1.0
+
+# REST API
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.18

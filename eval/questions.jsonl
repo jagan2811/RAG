@@ -1,0 +1,1 @@
+{"id": "q001", "question": "REPLACE: a real question a user would ask", "expected_source": "example.pdf", "expected_page": 3, "expected_text": "REPLACE: short phrase from the answer", "expected_answer": "REPLACE: the correct answer in a sentence"}

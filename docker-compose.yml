@@ -1,0 +1,62 @@
+# docker compose up -d --build
+#   API:      http://127.0.0.1:8080/docs
+#   Chat UI:  http://127.0.0.1:8501
+# Put documents in ./data/raw, then: curl -X POST -H "Authorization: Bearer <admin key>" http://127.0.0.1:8080/ingest
+# Both apps share one Chroma server, so ingesting from either is safe.
+
+x-app: &app
+  build: .
+  image: rag-app:latest
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    CHROMA_HOST: chroma
+    CHROMA_PORT: "8000"
+    RAW_DIR: /app/data/raw
+    LOG_DB: /app/data/logs/queries.db
+  volumes:
+    - ./data/raw:/app/data/raw          # your documents (edit on the host)
+    - logs:/app/data/logs               # query log + feedback (SQLite)
+  depends_on:
+    chroma:
+      condition: service_started
+  restart: unless-stopped
+
+services:
+  chroma:
+    image: chromadb/chroma:1.5.9        # keep in step with chromadb in constraints.txt
+    volumes:
+      - chroma-data:/data
+    restart: unless-stopped
+    # no published port: only the api and ui containers can reach it
+
+  api:
+    <<: *app
+    command: ["python", "-m", "src.api"]
+    environment:
+      CHROMA_HOST: chroma
+      CHROMA_PORT: "8000"
+      RAW_DIR: /app/data/raw
+      LOG_DB: /app/data/logs/queries.db
+      API_HOST: 0.0.0.0
+      API_PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"           # localhost only; put an HTTPS reverse proxy in front to expose it
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if b'\"ok\"' in urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5).read() else 1)"]
+      interval: 30s
+      timeout: 10s
+      start_period: 90s
+      retries: 3
+
+  ui:
+    <<: *app
+    command: ["streamlit", "run", "src/app.py", "--server.port", "8501", "--server.address", "0.0.0.0",
+              "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+    ports:
+      - "127.0.0.1:8501:8501"           # localhost only; set UI_PASSWORD before exposing it
+
+volumes:
+  chroma-data:
+  logs:
